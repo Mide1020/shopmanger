@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 from app.schemas.customer import CustomerCreate, CustomerUpdate
 from app.crud import customer as crud_customer
+from app.models.order import Order
 from app.logger import get_logger
 from fastapi import HTTPException
 
@@ -50,11 +51,23 @@ def update_customer(db: Session, customer_id: int, updated: CustomerUpdate):
 
 def delete_customer(db: Session, customer_id: int):
     try:
-        customer = crud_customer.delete_customer(db, customer_id)
+        customer = crud_customer.get_customer_by_id(db, customer_id)
         if not customer:
             logger.warning(f"Customer not found with id: {customer_id}")
             raise HTTPException(status_code=404, detail="Customer not found")
+
+        # Business rule: a customer with orders keeps their purchase history
+        has_orders = db.query(Order).filter(Order.customer_id == customer_id).first()
+        if has_orders:
+            logger.warning(f"Blocked delete: customer {customer_id} has orders")
+            raise HTTPException(
+                status_code=400,
+                detail="This customer has orders and can't be deleted",
+            )
+
+        crud_customer.delete_customer(db, customer_id)
         db.commit()
+        logger.info(f"Customer deleted: {customer_id}")
         return customer
     except Exception as e:
         db.rollback()

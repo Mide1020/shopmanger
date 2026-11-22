@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, field_validator
 from typing import Optional, List
+from datetime import datetime
 
 class OrderItemCreate(BaseModel):
     product_id: int
@@ -42,6 +43,7 @@ class OrderResponse(BaseModel):
     total: float
     payment_status: str
     order_status: str
+    created_at: Optional[datetime] = None
     items: List[OrderItemResponse]
 
 class OrderUpdate(BaseModel):
