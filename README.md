@@ -1,73 +1,139 @@
-#ShopManager API
+# ShopManager
 
-ShopManager is a high performance, self managed e-commerce backend built with a modern Python stack. It is designed to handle the entire lifecycle of a retail business from catalog and inventory management, to order processing and invoicing.
+A full-stack retail & e-commerce management platform featuring a **FastAPI** REST API and a **React 19** admin dashboard. Built to manage the entire store lifecycle—catalog & image galleries, inventory alerts, POS order processing, customer CRM, automated PDF invoicing, and real-time analytics.
 
-#Tech Stack
+> **Live Demo:** `[Add Vercel URL]` · **API Docs:** `[Add Render/Railway URL]/docs` · **Demo Admin:** `[email / password]`
 
-*   **Framework:** [FastAPI](https://fastapi.tiangolo.com/) (High-performance web framework)
-*   **Database ORM:** [SQLAlchemy](https://www.sqlalchemy.org/)
-*   **Migrations:** [Alembic](https://alembic.sqlalchemy.org/en/latest/)
-*   **Rate Limiting:** [SlowAPI](https://slowapi.readthedocs.io/en/latest/)
-*   **Testing:** [Pytest](https://docs.pytest.org/en/7.4.x/)
+---
 
-## Key Features
+## Screenshots
 
-*   **Authentication & Roles:** JWT-based user authentication separating internal admins from everyday customers.
-*   **Products & Inventory:** Manage your catalog with full CRUD operations and dedicated dynamic stock tracking.
-*   **Orders & Invoices:** Process customer orders safely using row-level locking to prevent race conditions, alongside an automated invoicing system.
-*   **Business Analytics:** Dedicated dashboard endpoints to track sales, active users, and inventory status.
-*   **Rate Limiting Built-in:** Endpoints protected against abuse and DDoS attacks.
-*   **Robust Testing:** Powered by Pytest for continuous confidence in system health.
+> Capture screenshots of your running dashboard and place them in `docs/screenshots/`, then uncomment the links below.
 
-## Getting Started
+<!--
+![Executive Dashboard](docs/screenshots/dashboard.png)
+![Dark Mode & POS Order Builder](docs/screenshots/orders-pos.png)
+![Products & Inventory Alerts](docs/screenshots/products.png)
+-->
 
-### 1. Requirements
+---
 
-Make sure you have Python 3.10+ installed and a running PostgreSQL database.
+## Features
 
-### 2. Installation
+### Backend (FastAPI + PostgreSQL)
+- **Authentication & RBAC:** JWT access & refresh tokens with role separation (`admin` vs. `customer`) and email verification flow.
+- **Products & Image Galleries:** Full CRUD with pagination, search, category filtering, and multi-image support.
+- **Inventory & Low-Stock Alerts:** Threshold-based low-stock detection and atomic stock adjustments.
+- **Safe Order Processing:** Row-level locking (`SELECT ... FOR UPDATE`) to prevent stock race conditions under concurrent orders.
+- **Customer CRM:** Contact profiles, tags, notes, and delete protection for customers with purchase history.
+- **Automated PDF Invoicing:** Unique invoice numbering and streamed PDF receipt downloads via ReportLab.
+- **Analytics Endpoints:** Lifetime, daily, and weekly revenue, order status breakdown, customer counts, and top-selling products.
+- **Caching & Resilience:** Redis response caching with automatic fallback to in-memory cache, plus SlowAPI rate limiting.
+- **Testing & CI:** Pytest suite (including concurrency tests) running in GitHub Actions against PostgreSQL and Redis.
 
-Clone the repository and set up a virtual environment:
+### Frontend (React 19 + Vite)
+- **Protected Admin Portal:** Auth context with JWT verification, role guard, automatic `401` logout redirect, and responsive sidebar layout.
+- **Executive Dashboard:** Date-range spotlight filter (*All Time*, *Today*, *Last 7 Days*, *This Month*), revenue KPIs, order breakdown, and top-selling leaderboard.
+- **Product Catalog:** Thumbnail previews, add/edit modal, category filter, search, and multi-photo gallery manager.
+- **POS & Orders:** Cart builder with stock validation, barcode/SKU quick-scan input, live status toggles, and printable order receipts.
+- **Customer Lifetime Value (LTV):** Total spend, order count, average order value, and full purchase history modal per customer.
+- **CSV / Excel Exports:** One-click exports across Dashboard, Products, Orders, Customers, and Invoices.
+- **Light & Dark Mode:** Persistent theme switcher respecting system preference.
 
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend** | Python 3.11+, FastAPI, SQLAlchemy, Alembic, Pydantic v2, ReportLab, SlowAPI |
+| **Database & Cache** | PostgreSQL, Redis *(optional fallback to in-memory)* |
+| **Frontend** | React 19, Vite, React Router v7, Axios, custom CSS design tokens |
+| **Testing & DevOps** | Pytest, Docker, Docker Compose, GitHub Actions CI |
+
+---
+
+## Project Structure
+
+```text
+shopmanager/
+├── app/
+│   ├── crud/          # Database operations & row-level locking
+│   ├── models/        # SQLAlchemy ORM models
+│   ├── routes/        # Versioned FastAPI routers (/api/v1)
+│   ├── schemas/       # Pydantic request/response schemas
+│   ├── services/      # Business logic & PDF generation
+│   └── utils/         # Auth, hashing, rate limiting
+├── alembic/           # Database migrations
+├── frontend/          # React 19 + Vite admin dashboard
+├── scripts/           # DB seeding & migration helpers
+├── tests/             # Pytest suite (auth, CRUD, concurrency)
+├── Dockerfile
+└── docker-compose.yml
+```
+
+---
+
+## Local Setup
+
+### 1. Backend
 ```bash
-# Create and activate a virtual environment
+# Clone the repo and install dependencies
+git clone https://github.com/Mide1020/shopmanager.git
+cd shopmanager
 python -m venv venv
-# On Windows:
-venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
+venv\Scripts\activate      # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
 
-# Install dependencies (ensure a requirements.txt exists or install manually)
-pip install fastapi uvicorn sqlalchemy alembic psycopg2-binary slowapi pytest httpx python-jose passlib bcrypt
-```
+# Configure environment variables
+cp .env.example .env       # Update DATABASE_URL and SECRET_KEY
 
-### 3. Environment Variables
-
-Create a `.env` file in the root directory and ensure you configure your connection strings. 
-
-### 4. Database Migrations
-
-Run Alembic to create your database tables:
-
-```bash
+# Run migrations and seed sample data
 alembic upgrade head
-```
+python scripts/seed_db.py  # Creates sample products, customer & admin account
 
-### 5. Running the Application
-
-Start the local development server with Uvicorn:
-
-```bash
+# Start the API server
 uvicorn app.main:app --reload
 ```
+API runs at `http://127.0.0.1:8000` (interactive docs at `/docs`).
 
-The API will be available at `http://localhost:8000`. You can interact with the dynamic Swagger documentation at `http://localhost:8000/docs`.
+### 2. Frontend
+In a second terminal:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Dashboard runs at `http://127.0.0.1:5173` (Vite proxies `/api` requests to the backend).
 
-## Testing
+Default seeded admin login:
+- **Email:** `admin@shopmanager.com`
+- **Password:** `admin1234`
 
-The codebase includes an extensive suite of automated tests. You can run them using:
+*(Or create a custom admin with `python seed_admin.py --email you@example.com --password yourpass --name "Admin"`.)*
+
+### 3. Docker (Backend + DB + Redis)
+```bash
+docker compose up --build
+```
+
+---
+
+## Running Tests
 
 ```bash
-pytest
+# Backend test suite
+pytest -v
+
+# Frontend lint & production build
+cd frontend
+npm run lint
+npm run build
 ```
-*(Note: Tests are configured to automatically ignore API rate-limiting so they run swiftly without 429 errors).*
+
+---
+
+## Deployment Notes
+
+- **Backend (Render / Railway / Fly.io):** Deploy from the root `Dockerfile`, attach a managed PostgreSQL database, and set `DATABASE_URL`, `SECRET_KEY`, `ALGORITHM=HS256`, and `ALLOWED_ORIGINS=https://your-frontend-domain`.
+- **Frontend (Vercel / Netlify):** Set the root directory to `frontend`, build command to `npm run build`, output directory to `dist`, and environment variable `VITE_API_URL=https://your-backend-domain/api/v1`. SPA routing is configured in `frontend/vercel.json`.

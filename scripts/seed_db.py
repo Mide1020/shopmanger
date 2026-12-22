@@ -33,11 +33,11 @@ def seed():
 
         # 2. Create some products
         products_data = [
-            {"name": "Wireless Mouse", "price": 25.99, "stock": 50, "category": "Electronics", "description": "Ergonomic 2.4GHz wireless mouse"},
-            {"name": "Mechanical Keyboard", "price": 89.99, "stock": 5, "category": "Electronics", "description": "RGB mechanical keyboard with blue switches"},
-            {"name": "Laptop Stand", "price": 34.50, "stock": 15, "category": "Accessories", "description": "Aluminum adjustable laptop stand"},
-            {"name": "USB-C Hub", "price": 45.00, "stock": 2, "category": "Accessories", "description": "7-in-1 USB-C multitasking hub"},
-            {"name": "Gaming Monitor", "price": 299.99, "stock": 8, "category": "Electronics", "description": "27-inch 144Hz 1ms gaming monitor"},
+            {"name": "Wireless Mouse", "price": 25000, "stock": 50, "category": "Electronics", "description": "Ergonomic 2.4GHz wireless mouse"},
+            {"name": "Mechanical Keyboard", "price": 85000, "stock": 5, "category": "Electronics", "description": "RGB mechanical keyboard with blue switches"},
+            {"name": "Laptop Stand", "price": 35000, "stock": 15, "category": "Accessories", "description": "Aluminum adjustable laptop stand"},
+            {"name": "USB-C Hub", "price": 42000, "stock": 2, "category": "Accessories", "description": "7-in-1 USB-C multitasking hub"},
+            {"name": "Gaming Monitor", "price": 295000, "stock": 8, "category": "Electronics", "description": "27-inch 144Hz 1ms gaming monitor"},
         ]
         
         for p in products_data:

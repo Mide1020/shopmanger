@@ -3,7 +3,11 @@ from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy.exc import IntegrityError
 
+from app.logger import get_logger
 from app.schemas.error import ErrorCode
+
+logger = get_logger(__name__)
+
 
 def _sanitize(obj):
     """Recursively convert values to JSON-serializable types.
@@ -19,6 +23,7 @@ def _sanitize(obj):
         return str(obj)
     return obj
 
+
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     return JSONResponse(
         status_code=422,
@@ -26,9 +31,10 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
             "status": "error",
             "code": ErrorCode.VALIDATION_ERROR,
             "message": "Validation error",
-            "details": _sanitize(exc.errors())
-        }
+            "details": _sanitize(exc.errors()),
+        },
     )
+
 
 async def integrity_error_handler(request: Request, exc: IntegrityError):
     return JSONResponse(
@@ -37,19 +43,17 @@ async def integrity_error_handler(request: Request, exc: IntegrityError):
             "status": "error",
             "code": ErrorCode.INTEGRITY_ERROR,
             "message": "Database integrity error — duplicate or invalid data",
-        }
+        },
     )
 
-import traceback
 
 async def global_exception_handler(request: Request, exc: Exception):
     logger.error(f"Unhandled exception on {request.url.path}: {exc}", exc_info=True)
-    error_msg = f"Something went wrong on our end: {str(exc)} | Trace: {traceback.format_exc()}"
     return JSONResponse(
         status_code=500,
         content={
             "status": "error",
             "code": ErrorCode.INTERNAL_SERVER_ERROR,
-            "message": error_msg,
-        }
+            "message": "Something went wrong on our end",
+        },
     )
